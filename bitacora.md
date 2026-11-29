@@ -212,6 +212,69 @@ Después: cabeza ─► [ A ] ───► [ B ] ──► null      [ C ]
 
 
 
+### Estados de una cola
+
+1. **Estado inicial (cola vacía):**
+   ```text
+   frente ─► null     final ─► null
+   ```
+
+2. **encolar("Lola"):**
+   ```text
+   frente ──┐
+            ▼
+         [ Lola ] ──► null
+            ▲
+   final ───┘
+   ```
+
+
+
+
+
+3. **encolar("Toby"):**
+   ```text
+   frente ─► [ Lola ] ───► [ Toby ] ──► null
+                              ▲
+                     final ───┘
+   ```
+
+4. **encolar("Mía"):**
+   ```text
+   frente ─► [ Lola ] ───► [ Toby ] ───► [ Mía ] ──► null
+                                            ▲
+                                   final ───┘
+   ```
+
+5. **desencolar() -> Sale "Lola" (la primera que llegó):**
+   ```text
+   frente ─► [ Toby ] ───► [ Mía ] ──► null       (Lola sale de la cola)
+                              ▲
+                     final ───┘
+   ```
+
+### Tabla de Complejidades y Explicación
+
+| **Operación** | **Cola Enlazada (`src/Cola.js`)** | **Arreglo (Array con `push`/`shift`)** | **Por qué ocurre la diferencia** |
+|---|---|---|---|
+| **`encolar(dato)`** | **$O(1)$** | **$O(1)$** *(amortizado)* | La cola enlaza `this.final.siguiente = nuevo` directamente; el arreglo agrega al final (`push`) sin mover elementos existentes. |
+| **`desencolar()`** | **$O(1)$** | **$O(n)$** | La cola solo reasigna `this.frente = this.frente.siguiente` (1 operación). El arreglo (`shift`) elimina el índice `0` y **desplaza todos los $n-1$ elementos restantes** una posición a la izquierda. |
+| **`verFrente()`** | **$O(1)$** | **$O(1)$** | Acceso directo a `this.frente.dato` o `arr[0]`. |
+| **`estaVacia()` / `tamanio()`** | **$O(1)$** | **$O(1)$** | Lectura directa del contador `this._tamanio` o `arr.length`. |
+| **Procesar $n$ turnos completos** | **$O(n)$** | **$O(n^2)$** | Hacer $n$ desencolados de costo $O(1)$ toma $n \times 1 = O(n)$. Hacer $n$ llamadas a `shift()` de costo $O(n)$ toma $\frac{n(n-1)}{2} = O(n^2)$. |
+
+### Medición con 100.000 turnos
+
+| Implementación | Operaciones medidas | Tiempo |
+|---|---|---:|
+| Cola Enlazada | Encolar + desencolar | **31.218 ms** |
+| Arreglo nativo | `push` + `shift` | **1.106 s** |
+
+La cola enlazada procesa cada encolado y desencolado en **$O(1)$**, por lo que completar los 100.000 turnos toma tiempo **$O(n)$**. En cambio, cada `shift()` debe desplazar los elementos que quedan en el arreglo; repetirlo 100.000 veces acumula un costo **$O(n^2)$**. En esta medición, el arreglo nativo tardó aproximadamente **35 veces más**, lo que coincide con la diferencia esperada entre ambas complejidades.
+
+
+
+
 
 
 
