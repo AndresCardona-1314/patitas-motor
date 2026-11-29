@@ -274,6 +274,63 @@ La cola enlazada procesa cada encolado y desencolado en **$O(1)$**, por lo que c
 
 
 
+## Cálculo Manual  (cada consulta dura **20 minutos**):
+
+1. **8:00** — Llega **Toby** (General). Consultorio libre $\rightarrow$ **Entra Toby (8:00 – 8:20)**. Espera: **0 min**.
+2. **8:05** — Llega **Max** (General) $\rightarrow$ entra a cola `generales`.
+3. **8:10** — Llega **Luna** (Urgencia) $\rightarrow$ entra a cola `urgencias`.
+4. **8:20** — Llega **Simón** (General) $\rightarrow$ entra a cola `generales`.
+
+- *Consultorio queda libre a las 8:20.* En espera: `urgencias: [Luna]`, `generales: [Max, Simón]`.
+- Prioridad a urgencias $\rightarrow$ **Entra Luna (8:20 – 8:40)**. Espera: $8:20 - 8:10 =$ **10 min**.
+5. **8:25** — Llega **Kira** (Urgencia) $\rightarrow$ entra a cola `urgencias`.
+6. **8:40** — Llega **Nala** (General) $\rightarrow$ entra a cola `generales`.
+
+- *Consultorio queda libre a las 8:40.* En espera: `urgencias: [Kira]`, `generales: [Max, Simón, Nala]`.
+- Prioridad a urgencias $\rightarrow$ **Entra Kira (8:40 – 9:00)**. Espera: $8:40 - 8:25 =$ **15 min**.
+7. **9:00** — Llega **Rocky** (Urgencia) $\rightarrow$ entra a cola `urgencias`.
+
+- *Consultorio queda libre a las 9:00.* En espera: `urgencias: [Rocky]`, `generales: [Max, Simón, Nala]`.
+- Prioridad a urgencias $\rightarrow$ **Entra Rocky (9:00 – 9:20)**. Espera: $9:00 - 9:00 =$ **0 min**.
+8. **9:20** — *Consultorio queda libre.* Ya no hay urgencias; empieza la cola `generales` en orden de llegada:
+
+- **Entra Max (9:20 – 9:40)**. Espera: $9:20 - 8:05 =$ **75 min**.
+9. **9:40** — *Consultorio queda libre:*
+
+- **Entra Simón (9:40 – 10:00)**. Espera: $9:40 - 8:20 =$ **80 min**.
+10. **10:00** — *Consultorio queda libre:*
+
+- **Entra Nala (10:00 – 10:20)**. Espera: $10:00 - 8:40 =$ **80 min**.
+
+#### Resumen esperado a mano:
+
+- **Orden de atención:** Toby $\rightarrow$ Luna $\rightarrow$ Kira $\rightarrow$ Rocky $\rightarrow$ Max $\rightarrow$ Simón $\rightarrow$ Nala.
+- **Promedio Urgencias:** $(10 + 15 + 0) / 3 = 25 / 3 =$ **8.33 minutos**.
+- **Promedio Generales:** $(0 + 75 + 80 + 80) / 4 = 235 / 4 =$ **58.75 minutos**.
+
+
+
+
+### Resultado de la simulación en consola
+
+```text
+
+┌─────────┬───────┬─────────┬────────────┬────────────────────────────┬─────────┬──────────┬─────────┬──────────────┐
+│ (index) │ Orden │ Mascota │ Tipo       │ Motivo                     │ Llegada │ Atención │ Salida  │ Espera (min) │
+├─────────┼───────┼─────────┼────────────┼────────────────────────────┼─────────┼──────────┼─────────┼──────────────┤
+│ 0       │ 1     │ 'Toby'  │ 'General'  │ 'Control de vacunas'       │ '8:00'  │ '8:00'   │ '8:20'  │ 0            │
+│ 1       │ 2     │ 'Luna'  │ 'Urgencia' │ 'Intoxicación'             │ '8:10'  │ '8:20'   │ '8:40'  │ 10           │
+│ 2       │ 3     │ 'Kira'  │ 'Urgencia' │ 'Herida en pata'           │ '8:25'  │ '8:40'   │ '9:00'  │ 15           │
+│ 3       │ 4     │ 'Rocky' │ 'Urgencia' │ 'Dificultad para respirar' │ '9:00'  │ '9:00'   │ '9:20'  │ 0            │
+│ 4       │ 5     │ 'Max'   │ 'General'  │ 'Revisión de piel'         │ '8:05'  │ '9:20'   │ '9:40'  │ 75           │
+│ 5       │ 6     │ 'Simón' │ 'General'  │ 'Corte de uñas'            │ '8:20'  │ '9:40'   │ '10:00' │ 80           │
+│ 6       │ 7     │ 'Nala'  │ 'General'  │ 'Desparasitación'          │ '8:40'  │ '10:00'  │ '10:20' │ 80           │
+└─────────┴───────┴─────────┴────────────┴────────────────────────────┴─────────┴──────────┴─────────┴──────────────┘
+Tiempo de espera promedio (Urgencias): 8.33 minutos
+Tiempo de espera promedio (Generales): 58.75 minutos
+```
+
+
 
 
 
