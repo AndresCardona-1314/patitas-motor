@@ -333,6 +333,29 @@ Tiempo de espera promedio (Generales): 58.75 minutos
 
 
 
+## Decisión de Diseño: ¿Nodos o Arreglo para `Pila.js`?
+
+Para la `Cola` (FIFO) usamos `Nodo` porque en un arreglo sacar del frente (`.shift()`) costaba $O(n)$. En una **`Pila` (LIFO)**, tanto insertar (`push`) como extraer (`pop`) ocurren **por el mismo extremo (el tope/final)**:
+
+- **Decisión:** Construir `Pila.js` usando un **Arreglo interno (`this.items = []`)** con `.push()` y `.pop()`.
+- **Justificación técnica:**
+
+1. **Complejidad $O(1)$ amortizada:** En JavaScript, `.push()` agrega al final con costo amortizado $O(1)$ y `.pop()` retira el último elemento en $O(1)$, sin desplazar los demás elementos en memoria. `verTope()` también es $O(1)$ (`this.items[this.items.length - 1]`).
+2. **Eficiencia de memoria y caché:** Un arreglo contiguo no requiere reservar memoria extra para objetos `Nodo` ni punteros `.siguiente`, ofreciendo mejor localidad de caché y código más limpio.
 
 
 
+
+
+### Tabla de Estados
+
+| **Paso** | **Acción ejecutada** | **Historial de Lola** | **pilaDeshacer (Base → Tope)** | **pilaRehacer (Base → Tope)** |
+|---|---|---|---|---|
+| **1** | `agregar A` | `[A]` | `[AGREGAR(A)]` | `[]` |
+| **2** | `agregar B` | `[A, B]` | `[AGREGAR(A) -> AGREGAR(B)]` | `[]` |
+| **3** | `eliminar A` | `[B]` | `[AGREGAR(A) -> AGREGAR(B) -> ELIMINAR(A)]` | `[]` |
+| **4** | `deshacer` | `[B, A]` | `[AGREGAR(A) -> AGREGAR(B)]` | `[ELIMINAR(A)]` |
+| **5** | `deshacer` | `[A]` | `[AGREGAR(A)]` | `[ELIMINAR(A) -> AGREGAR(B)]` |
+| **6** | `rehacer` | `[A, B]` | `[AGREGAR(A) -> AGREGAR(B)]` | `[ELIMINAR(A)]` |
+| **7** | `agregar C` | `[A, B, C]` | `[AGREGAR(A) -> AGREGAR(B) -> AGREGAR(C)]` | `[]` *(vaciada por acción nueva)* |
+| **8** | `rehacer` | `[A, B, C]` | `[AGREGAR(A) -> AGREGAR(B) -> AGREGAR(C)]` | `[]` *(sin efecto, retorna `null`)* |
