@@ -34,7 +34,7 @@ class Pila {
         this.items = [];
     }
 
-    aArreglo(){
+    Arreglo(){
         return [...this.items];
     }
 }

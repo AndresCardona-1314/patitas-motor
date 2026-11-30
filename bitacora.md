@@ -359,3 +359,20 @@ Para la `Cola` (FIFO) usamos `Nodo` porque en un arreglo sacar del frente (`.shi
 | **6** | `rehacer` | `[A, B]` | `[AGREGAR(A) -> AGREGAR(B)]` | `[ELIMINAR(A)]` |
 | **7** | `agregar C` | `[A, B, C]` | `[AGREGAR(A) -> AGREGAR(B) -> AGREGAR(C)]` | `[]` *(vaciada por acción nueva)* |
 | **8** | `rehacer` | `[A, B, C]` | `[AGREGAR(A) -> AGREGAR(B) -> AGREGAR(C)]` | `[]` *(sin efecto, retorna `null`)* |
+
+
+
+
+
+## Tabla Maestra para la Bitácora (Inciso 5)
+
+| **Estructura (archivo)** | **Principio de acceso** | **Uso en Clínica Veterinaria Patitas** | **Complejidad de operaciones principales** |
+|---|---|---|---|
+| **`Nodo`** (`src/Nodo.js`) | Enlace unidireccional: contiene `dato` y referencia `siguiente`. | Unidad atómica que representa turnos en espera y atenciones clínicas dentro de las listas y colas. | Crear, leer o enlazar un nodo: **$O(1)$**. |
+| **`ListaEnlazada`** (`src/ListaEnlazada.js`) | **Secuencial**: los nodos se recorren desde `cabeza` hasta `cola`. | Almacena el historial clínico cronológico individual de cada mascota y permite agregar, recorrer, buscar, insertar y eliminar atenciones. | `agregarAlInicio` / `agregarAlFinal`: **$O(1)$**.<br>`recorrer` / `buscar` / `insertarDespuesDe` / `eliminar`: **$O(n)$** en el peor caso. |
+| **`RegistroClinico`** (`src/RegistroClinico.js`) | Acceso asociativo por clave mediante `Map`. | Normaliza el nombre de cada paciente y lo usa como clave para ubicar su `ListaEnlazada` con todas sus atenciones. | `registrarAtencion` / `obtenerHistorial`: **$O(1)$** promedio para búsquedas por clave y agregado al final del historial. `obtenerTodosLosPacientes`: **$O(n)$**, porque convierte a arreglo todos los pacientes almacenados. |
+| **`Cola`** (`src/Cola.js`) | **FIFO** (*First In, First Out*): el primer elemento en entrar es el primero en salir. | Gestiona por separado la fila de urgencias y la fila de atenciones generales, usando `frente` para atender y `final` para agregar turnos. | `encolar` / `desencolar` / `verFrente` / `estaVacia` / `tamanio`: **$O(1)$**. |
+| **`Recepcion`** (`src/Recepcion.js`) | **FIFO por niveles de prioridad**: mantiene dos colas FIFO independientes. | Clasifica las llegadas en urgencias o generales. Mientras existan urgencias, `llamarSiguiente()` atiende primero esa cola; después atiende las generales. | `registrarLlegada` / `llamarSiguiente` / `hayPacientesEsperando`: **$O(1)$**. |
+| **`Pila`** (`src/Pila.js`) | **LIFO** (*Last In, First Out*): el último elemento agregado es el primero que sale. | Guarda con `pilaDeshacer` las acciones ejecutadas y con `pilaRehacer` las acciones que pueden volver a aplicarse. | `apilar` / `desapilar` / `verTope` / `estaVacia` / `tamanio` / `vaciar`: **$O(1)$**. `Arreglo`: **$O(n)$** al copiar los elementos. |
+| **`Editor`** (`src/Editor.js`) | **LIFO dual**: usa una pila para deshacer y otra para rehacer. | Permite agregar o eliminar atenciones y revertir o repetir esos cambios sin conservarlos fuera del historial del editor. | `agregar` / `desapilar` / `rehacer` pueden ser **$O(1)$** cuando solo usan las pilas y agregan al final de la lista. `eliminar`, deshacer una eliminación o rehacer una eliminación puede requerir **$O(n)$** al recorrer o buscar el nodo en `ListaEnlazada`. |
+

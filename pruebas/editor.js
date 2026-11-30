@@ -10,7 +10,7 @@ const atencionB = { fecha: "15/03", motivo: "B - Control de peso", veterinario: 
 const atencionC = { fecha: "20/05", motivo: "C - Limpieza dental", veterinario: "Dra. Ríos", costo: 150000 };
 
 const formatearPila = (pila) =>
-    pila.aArreglo().map((cmd) => `${cmd.tipo}(${cmd.atencion.motivo[0]})`);
+    pila.Arreglo().map((cmd) => `${cmd.tipo}(${cmd.atencion.motivo[0]})`);
 
 
 function registrarPaso(numero, descripcion, historialEsperado){
