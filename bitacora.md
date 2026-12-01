@@ -376,3 +376,52 @@ Para la `Cola` (FIFO) usamos `Nodo` porque en un arreglo sacar del frente (`.shi
 | **`Pila`** (`src/Pila.js`) | **LIFO** (*Last In, First Out*): el último elemento agregado es el primero que sale. | Guarda con `pilaDeshacer` las acciones ejecutadas y con `pilaRehacer` las acciones que pueden volver a aplicarse. | `apilar` / `desapilar` / `verTope` / `estaVacia` / `tamanio` / `vaciar`: **$O(1)$**. `Arreglo`: **$O(n)$** al copiar los elementos. |
 | **`Editor`** (`src/Editor.js`) | **LIFO dual**: usa una pila para deshacer y otra para rehacer. | Permite agregar o eliminar atenciones y revertir o repetir esos cambios sin conservarlos fuera del historial del editor. | `agregar` / `desapilar` / `rehacer` pueden ser **$O(1)$** cuando solo usan las pilas y agregan al final de la lista. `eliminar`, deshacer una eliminación o rehacer una eliminación puede requerir **$O(n)$** al recorrer o buscar el nodo en `ListaEnlazada`. |
 
+
+
+
+
+
+## Diseño Recursivo
+
+### A. `contarServicios(categoria)`
+
+- **Caso base:** Cuando `categoria.subcategorias` está vacío (`length === 0`), el ciclo sobre hijos no ejecuta ninguna llamada recursiva y devuelve directamente `categoria.servicios.length`.
+- **Reducción:** Para cada `sub` dentro de `categoria.subcategorias`, invocamos `contarServicios(sub)` sobre un subárbol estrictamente más pequeño.
+- **Combinación:** Sumamos los servicios propios (`categoria.servicios.length`) más el total devuelto por cada llamada recursiva de sus subcategorías.
+
+### B. `listarCatalogo(categoria, nivel = 0)`
+
+- **Caso base:** Cuando `categoria.subcategorias` está vacío, imprime únicamente el encabezado de la categoría y sus servicios propios con la sangría de `nivel`, y termina sin más llamadas.
+- **Reducción:** Para cada `sub` en `categoria.subcategorias`, llamamos a `listarCatalogo(sub, nivel + 1)`, descendiendo un nivel en el árbol.
+- **Combinación:** Imprime primero la categoría actual y sus servicios en `nivel`, seguidos secuencialmente por la impresión de cada subrama en `nivel + 1`.
+
+### C. `profundidad(categoria)`
+
+- **Caso base:** Si `categoria.subcategorias.length === 0` (es un nodo hoja), su profundidad es **`1`** (ella misma cuenta como 1 nivel).
+- **Reducción:** Calculamos `profundidad(sub)` para cada subcategoría hija.
+- **Combinación:** Tomamos la profundidad **máxima** entre todas sus subcategorías (`Math.max(...)`) y le sumamos **`1`** por el nivel actual.
+
+## Traza de la Pila de Llamadas de contarServicios
+
+```
+1. [PUSH] contarServicios("Cirugías")
+   ├── servicios propios = 0
+   ├── llama a contarServicios("Esterilización") ──┐
+   │                                                 ▼
+   │   2. [PUSH] contarServicios("Esterilización")
+   │      ├── servicios propios = 2 ("Gata", "Perra")
+   │      ├── subcategorias = [] (Caso base: no entra al ciclo)
+   │      └── [POP] retorna 2 ◄──────────────────────┘
+   │
+   ├── total acumulado en "Cirugías" = 0 + 2 = 2
+   ├── llama a contarServicios("Limpieza dental") ─┐
+   │                                                 ▼
+   │   3. [PUSH] contarServicios("Limpieza dental")
+   │      ├── servicios propios = 1 ("Con anestesia")
+   │      ├── subcategorias = [] (Caso base: no entra al ciclo)
+   │      └── [POP] retorna 1 ◄──────────────────────┘
+   │
+   ├── total acumulado en "Cirugías" = 2 + 1 = 3
+   └── [POP] contarServicios("Cirugías") retorna 3
+```
+
