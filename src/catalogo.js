@@ -92,9 +92,90 @@ function profundidad(categoria){
     return 1 + maxSubprofundidad;
 }
 
+function buscarServicio(categoria, nombre){
+    const objetivo = nombre.trim().toLowerCase();
+
+    for (const servicio of categoria.servicios){
+        if (servicio.nombre.trim().toLowerCase() === objetivo){
+            return servicio;
+        }
+    }
+
+    for (const sub of categoria.subcategorias){
+        const encontrado = buscarServicio(sub, nombre);
+        if (encontrado !== null){
+            return encontrado;
+        }
+    }
+
+    return null;
+}
+
+
+function rutaDeServicio(categoria, nombre){
+    const objetivo = nombre.trim().toLowerCase();
+
+    for (const servicio of categoria.servicios){
+        if (servicio.nombre.trim().toLowerCase() === objetivo){
+            return [categoria.nombre, servicio.nombre];
+        }
+    }
+
+    for (const sub of categoria.subcategorias){
+        const rutaHija = rutaDeServicio(sub, nombre);
+        if (rutaHija !== null){
+            return [categoria.nombre, ...rutaHija];
+        }
+    }
+
+    return null;
+}
+
+function sumarPrecios(categoria){
+    let suma = 0;
+    
+    for (const servicio of categoria.servicios){
+        suma += servicio.precio;
+    }
+
+    return suma;
+}
+
+function precioPaquete(categoria){
+    const totalSinDescuento = sumarPrecios(categoria);
+    return totalSinDescuento * 0.9; // Aplicar un descuento del 10%                                                                 
+}
+
+
+function serviciosEnRango(categoria, min, max){
+    let resultados = [];
+
+    for (const servicio of categoria.servicios){
+        if (servicio.precio >= min && servicio.precio <= max){
+            resultados.push(servicio);
+        }
+    }
+
+    for (const sub of categoria.subcategorias){
+        const enSub = serviciosEnRango(sub, min, max);
+        resultados = resultados.concat(enSub);
+    }
+        
+    
+
+    return resultados;
+
+}
+
+
+
 module.exports = {
     catalogo,
     contarServicios,
     listarCatalogo,
-    profundidad
+    profundidad,
+    buscarServicio,
+    rutaDeServicio,
+    precioPaquete,
+    serviciosEnRango
 };

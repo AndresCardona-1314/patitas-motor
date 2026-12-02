@@ -2,7 +2,11 @@ const {
     catalogo,
     contarServicios,
     listarCatalogo,
-    profundidad
+    profundidad,
+    buscarServicio,
+    rutaDeServicio,
+    precioPaquete,
+    serviciosEnRango
 } = require('../src/catalogo');
 
 console.log("\n=== 1. CATÁLOGO ORIGINAL ===");
@@ -48,3 +52,43 @@ console.assert(profNueva === 4, `Error: se esperaba 4 niveles, se obtuvieron ${p
 
 
 
+console.log("\n=== 3. PRUEBAS DE CONSULTA Y PAQUETES EN EL ÁRBOL ===");
+
+const servNivel1 = buscarServicio(catalogo, "Rabia");
+const servProfundo = buscarServicio(catalogo, "Gata");
+const servInexistente = buscarServicio(catalogo, "Rayos X");
+
+console.log(`Buscar 'Rabia' (nivel superficial):`, servNivel1);
+console.log(`Buscar 'Gata' (nivel profundo):`, servProfundo);
+console.log(`Buscar 'Rayos X' (inexistente):`, servInexistente);
+
+console.assert(servNivel1?.precio === 45000, "Error buscando servicio nivel 1");
+console.assert(servProfundo?.precio === 28000, "Error buscando servicio profundo");
+console.assert(servInexistente === null, "Error: debería devolver null al buscar servicio inexistente");
+
+
+// Prueba de ruta de servicio
+const ruta1 = rutaDeServicio(catalogo, "Rabia");
+const rutaProfunda = rutaDeServicio(catalogo, "Gata");
+const rutaInexistente = rutaDeServicio(catalogo, "Rayos X");
+
+console.log(`\nRuta de 'Rabia':`, ruta1);
+console.log(`Ruta de 'Gata':`, rutaProfunda);
+console.log(`Ruta de 'Rayos X' (inexistente):`, rutaInexistente);
+
+console.assert(JSON.stringify(ruta1) === JSON.stringify(["Patitas", "Vacunas", "Rabia"]), "Error en ruta nivel 1");
+console.assert(JSON.stringify(rutaProfunda) === JSON.stringify(["Patitas", "Cirugías", "Esterilización", "Gata"]), "Error en ruta profunda");
+console.assert(rutaInexistente === null, "Error: debería devolver null al buscar ruta inexistente");
+
+
+// Prueba de precio de paquete
+const cirugias = catalogo.subcategorias.find((c) => c.nombre === "Cirugías");
+const paqueteCirugias = precioPaquete(cirugias);
+console.log(`\nPrecio total de paquete 'Cirugías' (10% dcto): $${paqueteCirugias.toLocaleString("es-CO")}`);
+console.assert(paqueteCirugias === 702000, `Error en precioPaquete Cirugías: esperado 702000, obtenido ${paqueteCirugias}`);
+
+// Prueba de servicios en rango
+const enRango = serviciosEnRango(catalogo, 80000, 150000);
+
+console.log(`\nServicios entre $80.000 y $150.000:`);
+console.table(enRango);
