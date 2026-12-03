@@ -425,3 +425,44 @@ Para la `Cola` (FIFO) usamos `Nodo` porque en un arreglo sacar del frente (`.shi
    └── [POP] contarServicios("Cirugías") retorna 3
 ```
 
+
+
+
+## Documentación del Error Común
+
+> **Error común:** Aplicar `* 0.9` (el 10 % de descuento) directamente en el `return` de la función recursiva en lugar de hacerlo una sola vez al final.
+>
+> **Demostración numérica sobre la categoría `"Cirugías"`:**
+>
+> - **Estructura de `"Cirugías"`:**
+>   - Nivel 1 (`"Cirugías"`): $0 propios + subcategorías.
+>   - Nivel 2 (`"Esterilización"`): Gata ($280.000) + Perra ($350.000) = **$630.000**.
+>   - Nivel 2 (`"Limpieza dental"`): Con anestesia = **$150.000**.
+>
+> - **Cálculo correcto (descuento aplicado UNA sola vez al final):**
+>
+>   $$\text{Total} = (\$630.000 + \$150.000) \times 0.9 = \$780.000 \times 0.9 = \mathbf{\$702.000}$$
+>
+> - **Cálculo erróneo (si se multiplica por `0.9` en cada retorno recursivo):**
+>   - `"Esterilización"` aplica su primer 10 %:
+
+     $$\$630.000 \times 0.9 = \$567.000$$
+
+>   - `"Limpieza dental"` aplica su primer 10 %:
+
+     $$\$150.000 \times 0.9 = \$135.000$$
+
+>   - `"Cirugías"` suma ambos resultados ya descontados y vuelve a aplicar otro 10 %:
+
+     $$(\$567.000 + \$135.000) \times 0.9 = \$702.000 \times 0.9 = \mathbf{\$631.800}$$
+>
+> - **Por qué es incorrecto:** El descuento se aplica de forma **compuesta** por cada nivel de profundidad ($0.9^k$), otorgando en este caso un descuento real del **19 %** ($1 - 0.9^2 = 0.19$) sobre las subcategorías de nivel 2 — y del **27.1 %** en categorías de nivel 3 como `"Especializada"` — en lugar del **10 %** pactado.
+
+
+
+
+
+
+
+
+

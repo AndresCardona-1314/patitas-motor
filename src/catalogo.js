@@ -137,6 +137,9 @@ function sumarPrecios(categoria){
     for (const servicio of categoria.servicios){
         suma += servicio.precio;
     }
+    for (const sub of categoria.subcategorias){
+        suma += sumarPrecios(sub);
+    }
 
     return suma;
 }
