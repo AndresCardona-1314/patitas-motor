@@ -133,6 +133,45 @@ class ListaEnlazada {
         return null;
     }
 
+    tamanioRecursivo(){
+        const contarDesde = (nodo) => {
+            if (nodo === null) return 0;
+            return 1 + contarDesde(nodo.siguiente);
+        };
+        return contarDesde(this.cabeza);
+    }
+
+    costoTotalRecursivo(){
+        const sumarCostoDesde = (nodo) => {
+            if (nodo === null) return 0;
+            const costoActual = nodo.dato.costo ?? 0;
+            return costoActual + sumarCostoDesde(nodo.siguiente);
+        };
+        return sumarCostoDesde(this.cabeza);
+    }
+
+    buscarRecursivo(condicion){
+        const buscarDesde = (nodo) => {
+            if (nodo === null) return null;
+            if (condicion(nodo.dato)) return nodo.dato;
+            return buscarDesde(nodo.siguiente);
+        };
+        return buscarDesde(this.cabeza);
+    }
+
+    imprimirAlReves(){
+        const imprimirDesde = (nodo) => {
+            if (nodo === null) return;
+
+            imprimirDesde(nodo.siguiente);
+
+            const {fecha, motivo, veterinario, costo} = nodo.dato;
+            console.log(`- [${fecha}] ${motivo} | Veterinario: ${veterinario} | $${(costo ?? 0).toLocaleString("es-CO")}`);
+        };
+
+        imprimirDesde(this.cabeza);
+    }
+
 
 
 

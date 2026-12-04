@@ -462,6 +462,37 @@ Para la `Cola` (FIFO) usamos `Nodo` porque en un arreglo sacar del frente (`.shi
 
 
 
+## A. Explicación de `imprimirAlReves()` y el desbordamiento con 100.000 nodos
+
+- **¿Por qué `imprimirAlReves()` funciona sin pilas explícitas?**
+
+  Porque el motor de JavaScript administra internamente la **pila de llamadas (*Call Stack*)**, que sigue disciplina **LIFO**. Cada llamada `imprimirDesde(nodo.siguiente)` apila un marco con la referencia al `nodo` actual y suspende la ejecución antes del `console.log`. Cuando la recursión alcanza el caso base (`nodo === null`), los marcos empiezan a resolverse desde el último hacia el primero, ejecutando los `console.log` pendientes en orden inverso (cola $\rightarrow$ cabeza).
+
+- **¿Qué ocurrió con 100.000 nodos?**
+
+  El programa lanzó **`RangeError: Maximum call stack size exceeded`**. Como la recursión sobre listas enlazadas no tiene ramas que dividan el problema a la mitad (a diferencia de un árbol balanceado de altura $\log_2 n$), apila **$n = 100.000$ marcos simultáneos** en memoria ($O(n)$ espacial), superando el límite de tamaño de la pila de llamadas de V8 (~10.000–15.000 marcos).
+
+## Tabla Comparativa: Iterativo vs. Recursivo
+
+| Operación | Tiempo (Iterativo) | Memoria (Iterativo) | Tiempo (Recursivo) | Memoria (Recursivo) |
+|---|---|---|---|---|
+| **`obtenerTamanio` / `tamanioRecursivo`** | **$O(1)$** *(con contador)* $O(n)$ *(recorriendo)* | **$O(1)$** | **$O(n)$** | **$O(n)$** *(pila de llamadas)* |
+| Costo total del historial | **$O(n)$** | **$O(1)$** | **$O(n)$** | **$O(n)$** *(pila de llamadas)* |
+| **`buscar` / `buscarRecursivo`** | **$O(n)$** | **$O(1)$** | **$O(n)$** | **$O(n)$** *(pila de llamadas)* |
+| Imprimir al revés | **$O(n)$** | **$O(n)$** *(requiere pila/arreglo aux.)* | **$O(n)$** | **$O(n)$** *(usa la Call Stack)* |
+
+## Decisión Oficial para el Motor de Patitas
+
+- **Operaciones oficiales de producción (`obtenerTamanio`, `recorrer`/`costoTotal`, `buscar`):** Se mantienen las **versiones iterativas** en `ListaEnlazada`.
+
+- **Justificación:** Tienen complejidad espacial **$O(1)$**, no sufren riesgo de `RangeError: Maximum call stack size exceeded` sin importar cuántos años de historial acumule una mascota, evitan el costo extra de creación de marcos de función y `obtenerTamanio()` ya está optimizado a **$O(1)$** gracias al atributo `this.tamanio`.
+
+- **¿Cuándo sí justificar recursión en Patitas?** Exclusivamente sobre estructuras jerárquicas ramificadas como **`catalogo.js`** (árbol n-ario de categorías), donde la profundidad real es pequeña (3–5 niveles, $O(h)$ espacial) y la recursión evita ciclos anidados rígidos.
+
+
+
+
+
 
 
 

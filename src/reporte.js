@@ -56,3 +56,6 @@ for (const {nombre, historial} of registro.obtenerTodosLosPacientes()){
     
    
 }
+
+
+module.exports = {datosTabla};

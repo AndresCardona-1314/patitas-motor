@@ -1,4 +1,8 @@
+const RegistroClinico = require("../src/RegistroClinico");
 const ListaEnlazada = require("../src/ListaEnlazada");
+const {datosTabla} = require("../src/reporte");
+
+const registro = new RegistroClinico();
 
 function verificarEstado(lista, paso, esperadoCabeza, esperadoCola, esperadoTamanio){
     const cabezaActual = lista.cabeza ? lista.cabeza.dato.motivo : null;
@@ -131,4 +135,62 @@ const resCola = listaBordes.eliminar((a) => a.motivo === "Desparasitación");
 console.assert(resCola.motivo === "Desparasitación", "Error al eliminar cola");
 verificarEstado(listaBordes, "Borde 6: Eliminar la cola", "Control de peso", "Limpieza dental", 2);
 
+
+// ============================================================================
+// Comparación Iterativo vs. Recursivo con Lola, Toby y Mía
+// ============================================================================
+
+
+for (const item of datosTabla){
+    const {mascota, ...atencion} = item;
+    registro.registrarAtencion(mascota, atencion);
+}
+
+console.log("\n=== VERIFICACIÓN ITERATIVO VS. RECURSIVO (LOLA, TOBY Y MÍA) ===");
+
+for (const {nombre, historial} of registro.obtenerTodosLosPacientes()){
+
+    const tamanioIterativo = historial.obtenerTamanio();
+    const tamanioRecursivo = historial.tamanioRecursivo();
+    console.assert(tamanioIterativo === tamanioRecursivo, `Error de tamaño en ${nombre}`);
+
+    let costoIterativo = 0;
+    historial.recorrer((a) => {costoIterativo += a.costo;});
+    const costoRecursivo = historial.costoTotalRecursivo();
+    console.assert(costoIterativo === costoRecursivo, `Error de costo en ${nombre}`);
+
+    const filtro = (a) => a.veterinario === "Dra. Ríos";
+    const busquedaIterativa = historial.buscar(filtro);
+    const busquedaRecursiva = historial.buscarRecursivo(filtro);
+    console.assert(busquedaIterativa === busquedaRecursiva, `Error de búsqueda en ${nombre}`);
+
+    console.log(`\nPaciente: ${nombre} -> Tamaño: ${tamanioRecursivo} | Costo total: $${costoRecursivo.toLocaleString("es-CO")} `);
+    console.log(` Primera consulta con Dra. Ríos: ${busquedaRecursiva ? busquedaRecursiva.motivo : "Ninguna"}`);
+    console.log(` Historial al revés (más reciente -> más antigua):`);
+    historial.imprimirAlReves();
+
+
+}
+
+
+// ============================================================================
+// Prueba con 100.000 nodos 
+// ============================================================================
+
+console.log("\n=== PRUEBA DE RENDIMIENTO CON 100.000 NODOS ===");
+const listaGigante = new ListaEnlazada();
+
+for (let i = 1; i <= 100000; i++){
+    listaGigante.agregarAlFinal({fecha: `01/12`, motivo: `Consulta ${i}`, veterinario: "Dr. Gómez", costo: 50000});
+}
+
+console.log(`Tamaño iterativo (O(1) tiempo y espacio): ${listaGigante.obtenerTamanio()}`);
+
+
+try {
+    console.log(`Ejecutando tamanioRecursivo() con 100.000 nodos...`);
+    listaGigante.tamanioRecursivo();
+} catch (error) {
+    console.error(`¡Error capturado esperado!: ${error.name} - ${error.message}`);
+}
 
