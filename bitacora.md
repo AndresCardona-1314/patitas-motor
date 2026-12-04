@@ -489,11 +489,21 @@ Para la `Cola` (FIFO) usamos `Nodo` porque en un arreglo sacar del frente (`.shi
 
 - **¿Cuándo sí justificar recursión en Patitas?** Exclusivamente sobre estructuras jerárquicas ramificadas como **`catalogo.js`** (árbol n-ario de categorías), donde la profundidad real es pequeña (3–5 niveles, $O(h)$ espacial) y la recursión evita ciclos anidados rígidos.
 
+## Resumen de los 12 MiniRetos
 
-
-
-
-
-
+| MiniReto | Qué se construyó | Estructura / Técnica elegida | Por qué se eligió |
+| :---: | :--- | :--- | :--- |
+| **1** | Eslabones básicos de atenciones médicas | **`Nodo`** (`dato` + `siguiente`) | Permite enlazar memoria dinámica sin reservar bloques contiguos de tamaño fijo. |
+| **2** | Lista enlazada con inserción en extremos y recorrido | **`ListaEnlazada`** (`cabeza` y `cola`) | Logra inserciones al inicio y al final en **$O(1)$** manteniendo el orden cronológico. |
+| **3** | Búsqueda por predicado, inserción intermedia y eliminación | Punteros viajeros (`anterior` y `actual`) | Permite puentear y eliminar nodos en una lista simplemente enlazada sin perder referencias. |
+| **4** | Gestor multi-paciente y reporte de facturación/vacunas | **`Map` + `ListaEnlazada`** | El `Map` ubica cada mascota en **$O(1)$** y cada paciente conserva su historial independiente. |
+| **5** | Cola de turnos de sala de espera y benchmark de 100.000 | **`Cola` (FIFO)** basada en `Nodo` | Evita el costo **$O(n)$** de `Array.shift()`, logrando `desencolar()` en **$O(1)$**. |
+| **6** | Simulación de atención con prioridad de urgencias | **Doble `Cola`** (`urgencias` + `generales`) | Garantiza atención inmediata a urgencias en **$O(1)$** sin reordenar arreglos ($O(n \log n)$). |
+| **7** | Sistema de `deshacer` y `rehacer` para la recepcionista | **Doble `Pila` (LIFO)** + Patrón *Command* | Tanto `apilar` (`push`) como `desapilar` (`pop`) ocurren en el tope en **$O(1)$**. |
+| **8** | Integración de recepción, simulación, auditoría e historiales | **Composición de clases** | Conecta el flujo completo de atención clínica sin acoplar las estructuras puras al dominio. |
+| **9** | Recorrido, conteo y medición de profundidad del catálogo | **Árbol N-ario + Recursión** | Resuelve jerarquías de profundidad arbitraria sin ciclos `for` anidados rígidos. |
+| **10** | Búsqueda con corte temprano, rutas, rangos y paquetes | **Recursión + *Backtracking* + *Helper*** | Reconstruye rutas al desapilar y separa la suma del descuento para evitar descuentos compuestos. |
+| **11** | Operaciones recursivas sobre listas y prueba de estrés | **Recursión lineal vs. Iteración** | Demostró que la recursión lineal consume **$O(n)$** de *Call Stack* y falla con 100.000 nodos. |
+| **12** | Arquitectura modular, `demo.js`, suite `todo.js` y `README.md` | **Separación `estructuras/` y `dominio/`** | Desacopla las estructuras genéricas del negocio y deja el proyecto listo para producción. |
 
 

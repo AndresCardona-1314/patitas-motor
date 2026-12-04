@@ -1,5 +1,5 @@
 const RegistroClinico = require('./RegistroClinico');
-const ListaEnlazada = require('./ListaEnlazada');
+const ListaEnlazada = require('./estructuras/ListaEnlazada');
 
 const registro = new RegistroClinico();
 const formatearCOP = (valor) => `$${valor.toLocaleString("es-CO")}`;

@@ -7,7 +7,7 @@ const {
     rutaDeServicio,
     precioPaquete,
     serviciosEnRango
-} = require('../src/catalogo');
+} = require('../src/dominio/catalogo');
 
 console.log("\n=== 1. CATÁLOGO ORIGINAL ===");
 listarCatalogo(catalogo);

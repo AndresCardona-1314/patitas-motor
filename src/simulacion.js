@@ -1,6 +1,6 @@
-const Recepcion = require('./Recepcion');
-const RegistroClinico = require('./RegistroClinico');
-const Editor = require('./Editor');
+const Recepcion = require('./dominio/Recepcion');
+const RegistroClinico = require('./dominio/RegistroClinico');
+const Editor = require('./dominio/Editor');
 
 function aMinutos(horaStr){
     const [horas, minutos] = horaStr.split(':').map(Number);
@@ -163,3 +163,5 @@ for (const { nombre, historial } of registroClinico.obtenerTodosLosPacientes()) 
 
     console.log(`  Costo total acumulado: $${totalPaciente.toLocaleString("es-CO")}`);
 }
+
+module.exports = {agendaSabado};

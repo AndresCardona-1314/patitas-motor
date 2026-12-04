@@ -1,83 +1,117 @@
 # Patitas Motor
 
-Proyecto de ejemplo para gestionar historiales clínicos de pacientes de una clínica veterinaria. Registra las atenciones de cada mascota y genera un reporte en consola con su historial, la última vacunación registrada y el costo total acumulado.
+Patitas Motor es una aplicación de consola para gestionar la operación diaria de una clínica veterinaria. Permite organizar los turnos de urgencia y atención general, registrar el historial clínico de cada mascota y generar informes sobre tiempos de espera y costos acumulados.
 
-## Requisitos
+No requiere paquetes externos. Ejecuta el proyecto con Node.js desde la raíz del repositorio.
 
-- Node.js instalado.
-- No se requieren dependencias externas.
+## Funcionalidades
 
-## Cómo ejecutarlo
+- **Recepción con prioridad**: administra dos colas FIFO, una para urgencias y otra para pacientes generales. Las urgencias se atienden primero.
+- **Historial clínico**: guarda cada atención en una lista simplemente enlazada. El historial conserva el orden cronológico de las atenciones.
+- **Registro de pacientes**: usa un `Map` con nombres normalizados para localizar rápidamente el historial de cada mascota.
+- **Deshacer y rehacer**: permite revertir y repetir agregados o eliminaciones mediante dos pilas LIFO.
+- **Reporte de jornada**: calcula el orden de atención, los tiempos de espera y los promedios por tipo de turno.
+- **Catálogo de servicios**: representa servicios y subcategorías como un árbol N-ario y ofrece recorridos y búsquedas recursivas.
+- **Resumen clínico**: muestra las atenciones, la última vacunación y el costo total acumulado de cada paciente.
 
-Desde la raíz del proyecto, ejecuta los siguientes comandos:
+## Estructuras implementadas
 
-### Reporte de historiales clínicos
+- **Nodo**: contiene un dato y la referencia al siguiente nodo. Es la unidad usada por la lista enlazada y la cola.
+- **Lista simplemente enlazada**: guarda el historial de atenciones de cada mascota y permite agregar, recorrer, buscar, insertar y eliminar elementos.
+- **Cola**: clasifica las llegadas en turnos generales y urgencias. Las operaciones mantienen el principio FIFO.
+- **Pila**: conserva las acciones de deshacer y rehacer. Las operaciones siguen el principio LIFO.
+- **Map**: relaciona nombres normalizados de mascotas con su información clínica e historial.
+- **Árbol N-ario**: organiza el catálogo de servicios mediante categorías y subcategorías.
+- **Objetos de JavaScript**: representan turnos, atenciones, pacientes y servicios.
+
+## Cómo ejecutar la demostración y las pruebas
+
+Requisito: tener Node.js instalado.
+
+Desde la raíz del proyecto:
+
+### Demostración completa
+
+```bash
+node demo.js
+```
+
+Ejecuta una jornada integrada con catálogo de servicios, atención por prioridad, deshacer y rehacer, historiales clínicos, costos y consultas sobre el árbol de servicios.
+
+### Reporte básico
 
 ```bash
 node src/reporte.js
 ```
 
-Carga datos de ejemplo y muestra por paciente sus atenciones, última vacunación registrada y costo acumulado.
+Carga datos de ejemplo y muestra los historiales, la última vacunación y el costo acumulado.
 
-### Simulación completa de la clínica
+### Simulación completa
 
 ```bash
 node src/simulacion.js
 ```
 
-Ejecuta la jornada de Patitas con:
+Ejecuta la jornada completa: recepción, atención por prioridad, reporte de tiempos, registro clínico y operaciones de deshacer y rehacer.
 
-- Registro de llegadas en colas de urgencias y generales.
-- Atención con prioridad para urgencias.
-- Generación del reporte de turnos, esperas y promedios.
-- Registro automático de atenciones en los historiales clínicos.
-- Simulación de un registro incorrecto y su corrección mediante `deshacer()` y `rehacer()`.
-- Visualización de los historiales y costos finales de cada mascota.
-
-Para ejecutar los scripts de demostración de las estructuras:
+### Demostraciones de estructuras
 
 ```bash
-node pruebas/listas.js
 node pruebas/nodos.js
+node pruebas/listas.js
 node pruebas/cola.js
 node pruebas/editor.js
+node pruebas/catalogoPrueba.js
 ```
 
-## Funcionalidades
+### Suite completa de pruebas
 
-- **Recepción con prioridad**: separa las llegadas en colas FIFO de urgencias y generales. Las urgencias se atienden antes que las generales.
-- **Historial clínico**: registra las atenciones de cada mascota en una lista simplemente enlazada conservando el orden cronológico.
-- **Búsqueda de pacientes**: utiliza un `Map` para encontrar rápidamente un paciente por su nombre normalizado y acceder a su historial.
-- **Editor con deshacer y rehacer**: permite revertir o repetir cambios sobre los historiales clínicos mediante pilas LIFO.
-- **Reporte de jornada**: calcula el orden de atención, horas de llegada y atención, tiempo de espera y promedios por tipo de paciente.
-- **Resumen clínico**: muestra las atenciones, costos individuales y costo total acumulado de cada mascota.
+```bash
+node pruebas/todo.js
+```
 
-## Estructuras de datos
+Esta suite verifica las estructuras principales, la recepción, el registro clínico, el editor y las operaciones del catálogo.
 
-- **Lista simplemente enlazada (`ListaEnlazada`)**: guarda las atenciones de cada paciente en orden y permite agregar al inicio o al final, recorrer, buscar, insertar y eliminar por condición.
-- **Nodo (`Nodo`)**: contiene un dato, como una atención clínica, y una referencia al siguiente nodo.
-- **Cola (`Cola`)**: aplica el principio FIFO para administrar turnos de urgencias y generales.
-- **Pila (`Pila`)**: aplica el principio LIFO para guardar las operaciones disponibles de deshacer y rehacer.
-- **Mapa (`Map`)**: `RegistroClinico` almacena los pacientes usando su nombre normalizado como clave.
-- **Objetos de JavaScript**: representan turnos y atenciones con datos como fecha, motivo, veterinario y costo.
-
-## Archivos principales
+## Organización del proyecto
 
 ```text
-src/
-  Nodo.js              # Nodo de la lista enlazada
-  ListaEnlazada.js     # Historial clínico y operaciones secuenciales
-  RegistroClinico.js   # Índice de pacientes e historiales
-  Cola.js              # Implementación FIFO
-  Pila.js              # Implementación LIFO
-  Recepcion.js         # Clasificación y atención por prioridad
-  Editor.js            # Operaciones de deshacer y rehacer
-  reporte.js           # Reporte básico de historiales clínicos
-  simulacion.js        # Simulación completa de la jornada de Patitas
-pruebas/
-  nodos.js             # Demostración de enlaces entre nodos
-  listas.js            # Ejercicios de la lista enlazada
-  cola.js              # Pruebas de la recepción con colas
-  editor.js            # Pruebas de deshacer y rehacer
-bitacora.md            # Documentación técnica y complejidades
+patitas-motor/
+├── demo.js
+├── README.md
+├── bitacora.md
+├── src/
+│   ├── dominio/
+│   │   ├── catalogo.js          # Árbol N-ario de servicios
+│   │   ├── Editor.js            # Operaciones de deshacer y rehacer
+│   │   ├── Recepcion.js         # Colas de urgencias y generales
+│   │   └── RegistroClinico.js   # Índice de pacientes e historiales
+│   ├── estructuras/
+│   │   ├── Nodo.js              # Nodo enlazado
+│   │   ├── ListaEnlazada.js     # Historial clínico
+│   │   ├── Cola.js              # Cola FIFO
+│   │   └── Pila.js              # Pila LIFO
+│   ├── reporte.js               # Reporte básico de historiales
+│   └── simulacion.js            # Simulación completa
+└── pruebas/
+    ├── nodos.js                 # Demostración de nodos enlazados
+    ├── listas.js                # Demostración de listas enlazadas
+    ├── cola.js                  # Demostración de colas
+    ├── editor.js                # Demostración de deshacer y rehacer
+    ├── catalogoPrueba.js        # Pruebas del catálogo recursivo
+    └── todo.js                  # Suite completa de pruebas
 ```
+
+## Complejidad de las estructuras
+
+En la tabla, $n$ representa el número de nodos, elementos o servicios de la estructura.
+
+| Estructura | Operaciones principales | Mejor / promedio | Peor caso | Uso en Patitas |
+|---|---|---|---|---|
+| Nodo | Crear nodo y asignar `dato` o `siguiente` | $O(1)$ | $O(1)$ | Almacena una atención o turno enlazado |
+| Lista enlazada | Agregar al inicio o al final, obtener tamaño y insertar después de una condición | $O(1)$ | $O(n)$ al recorrer o buscar; $O(n)$ al eliminar | Historial clínico de cada mascota |
+| Lista enlazada | Recorrer, buscar, eliminar e insertar recorriendo enlaces | $O(n)$ | $O(n)$ | Consulta y modificación de atenciones |
+| Cola | `encolar`, `desencolar`, `verFrente`, `estaVacia` y `tamanio` | $O(1)$ | $O(1)$ | Turnos generales y turnos de urgencia |
+| Pila | `apilar`, `desapilar`, `verTope`, `estaVacia`, `tamanio` y `vaciar` | $O(1)$ | $O(1)$ | Acciones disponibles para deshacer y rehacer |
+| `Map` | Registrar, buscar y comprobar paciente | $O(1)$ promedio | $O(n)$ teórico por colisiones internas | Asociación de nombres normalizados con historiales |
+| Árbol N-ario | Contar, listar, calcular profundidad, buscar ruta y filtrar servicios | $O(n)$ | $O(n)$ | Catálogo de servicios y subcategorías |
+| Objetos de JavaScript | Leer o escribir propiedades | $O(1)$ | $O(1)$ | Turnos, atenciones, pacientes y servicios |
